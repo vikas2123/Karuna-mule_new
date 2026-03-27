@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+      xmlns="http://www.mulesoft.org/schema/mule/core"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xmlns:http="http://www.mulesoft.org/schema/mule/http"
+      xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xsi:schemaLocation="
+        http://www.mulesoft.org/schema/mule/core    https://www.mulesoft.org/schema/mule/core/current/mule.xsd
+        http://www.mulesoft.org/schema/mule/http    https://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+        http://www.mulesoft.org/schema/mule/ee/core https://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+
+    <error-handler name="Global_Error_Handler" doc:name="Global Error Handler">
+
+        <!-- 400 - Bad Request (APIkit / Validation) -->
+        <on-error-propagate
+            type="APIKIT:BAD_REQUEST, MULE:EXPRESSION"
+            doc:name="Handle 400 Bad Request"
+            logException="true" enableNotifications="true">
+            <set-variable variableName="httpStatus" value="400" doc:name="Set 400 Status"/>
+            <ee:transform doc:name="Build 400 Error Response">
+                <ee:message>
+                    <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+    message: "Invalid request. " ++ (error.description default error.detailedDescription default "Validation failed."),
+}]]></ee:set-payload>
+                </ee:message>
+            </ee:transform>
+			<logger level="WARN" doc:name="Log 400 Error" message='#[payload]' />
+        </on-error-propagate>
+
+        <on-error-propagate
+            type="APIKIT:NOT_FOUND, MATCHING_PRODUCT:NOT_FOUND"
+            doc:name="Handle 404 Not Found"
+            logException="false" enableNotifications="true">
+            <set-variable variableName="httpStatus" value="404" doc:name="Set 404 Status"/>
+            <ee:transform doc:name="Build 404 Error Response">
+                <ee:message>
+                    <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+    message: error.description default "Resource not found."
+}]]></ee:set-payload>
+                </ee:message>
+            </ee:transform>
+            <logger level="WARN" doc:name="Log 404 Error"
+                message='#[payload]'/>
+        </on-error-propagate>
+
+        <on-error-propagate
+            type="APIKIT:METHOD_NOT_ALLOWED"
+            doc:name="Handle 405 Method Not Allowed"
+            logException="false">
+            <set-variable variableName="httpStatus" value="405" doc:name="Set 405 Status"/>
+            <ee:transform doc:name="Build 405 Error Response">
+                <ee:message>
+                    <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+    message: "HTTP method not allowed on this resource."
+}]]></ee:set-payload>
+                </ee:message>
+            </ee:transform>
+        </on-error-propagate>
+
+        <on-error-propagate
+            type="APIKIT:NOT_ACCEPTABLE"
+            doc:name="Handle 406 Not Acceptable"
+            logException="false">
+            <set-variable variableName="httpStatus" value="406" doc:name="Set 406 Status"/>
+            <ee:transform doc:name="Build 406 Error Response">
+                <ee:message>
+                    <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+    message: "Requested media type is not supported. Use application/json."
+}]]></ee:set-payload>
+                </ee:message>
+            </ee:transform>
+        </on-error-propagate>
+        
+        <on-error-propagate
+            type="APIKIT:UNSUPPORTED_MEDIA_TYPE"
+            doc:name="Handle 415 Unsupported Media Type"
+            logException="false">
+            <set-variable variableName="httpStatus" value="415" doc:name="Set 415 Status"/>
+            <ee:transform doc:name="Build 415 Error Response">
+                <ee:message>
+                    <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+    message: "Content-Type must be application/json."
+}]]></ee:set-payload>
+                </ee:message>
+            </ee:transform>
+        </on-error-propagate>
+
+        <on-error-propagate
+            type="HTTP:CONNECTIVITY, HTTP:TIMEOUT"
+            doc:name="Handle Currency API Failure"
+            logException="true" enableNotifications="true">
+            <set-variable variableName="httpStatus" value="503" doc:name="Set 503 Status"/>
+            <ee:transform doc:name="Build 503 Error Response">
+                <ee:message>
+                    <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+    message: error.description
+}]]></ee:set-payload>
+                </ee:message>
+            </ee:transform>
+            <logger level="ERROR" doc:name="Log Currency Service Error"
+                message='#[payload]'/>
+        </on-error-propagate>
+
+        <on-error-propagate
+            type="ANY"
+            doc:name="Handle 500 Internal Server Error"
+            logException="true">
+			<ee:transform doc:name="Transform Message" doc:id="90837f54-05b8-4702-91c6-9d33b61afc5b" >
+				<ee:message >
+					<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{message: error.description}]]></ee:set-payload>
+				</ee:message>
+				<ee:variables >
+					<ee:set-variable variableName="httpStatus" ><![CDATA[if(!isEmpty(vars.httpStatus)) vars.httpStatus else 500]]></ee:set-variable>
+				</ee:variables>
+			</ee:transform>
+			<logger level="ERROR" doc:name="Log 500 Error" message='#[payload]' />
+        </on-error-propagate>
+
+    </error-handler>
+
+</mule>

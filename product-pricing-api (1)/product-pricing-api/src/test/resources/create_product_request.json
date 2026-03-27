@@ -1,0 +1,162 @@
+[
+  {
+    "productId": "P12345678901",
+    "productName": "Wireless Mouse",
+    "productCode": "WM001",
+    "description": "Ergonomic wireless mouse",
+    "currencyCode": "USD",
+    "productPrice": 15.99
+  },
+  {
+    "productId": "P12345678902",
+    "productName": "Mechanical Keyboard",
+    "productCode": "MK002",
+    "description": "RGB mechanical keyboard",
+    "currencyCode": "USD",
+    "productPrice": 45.50
+  },
+  {
+    "productId": "P12345678903",
+    "productName": "USB-C Charger",
+    "productCode": "UC003",
+    "description": "Fast charging USB-C adapter",
+    "currencyCode": "USD",
+    "productPrice": 19.99
+  },
+  {
+    "productId": "P12345678904",
+    "productName": "Bluetooth Speaker",
+    "productCode": "BS004",
+    "description": "Portable Bluetooth speaker",
+    "currencyCode": "USD",
+    "productPrice": 29.99
+  },
+  {
+    "productId": "P12345678905",
+    "productName": "Laptop Stand",
+    "productCode": "LS005",
+    "description": "Adjustable aluminum laptop stand",
+    "currencyCode": "USD",
+    "productPrice": 25.75
+  },
+  {
+    "productId": "P12345678906",
+    "productName": "External Hard Drive",
+    "productCode": "EH006",
+    "description": "1TB portable external hard drive",
+    "currencyCode": "USD",
+    "productPrice": 64.99
+  },
+  {
+    "productId": "P12345678907",
+    "productName": "Gaming Headset",
+    "productCode": "GH007",
+    "description": "Surround sound gaming headset",
+    "currencyCode": "USD",
+    "productPrice": 38.95
+  },
+  {
+    "productId": "P12345678908",
+    "productName": "Webcam HD",
+    "productCode": "WC008",
+    "description": "1080p HD webcam",
+    "currencyCode": "USD",
+    "productPrice": 39.00
+  },
+  {
+    "productId": "P12345678909",
+    "productName": "Smartphone Stand",
+    "productCode": "SS009",
+    "description": "Foldable smartphone stand",
+    "currencyCode": "USD",
+    "productPrice": 98.99
+  },
+  {
+    "productId": "P12345678910",
+    "productName": "Wireless Earbuds",
+    "productCode": "WE010",
+    "description": "Noise-cancelling wireless earbuds",
+    "currencyCode": "USD",
+    "productPrice": 86.99
+  },
+   {
+    "productId": "P12345678911",
+    "productName": "Wireless Speaker",
+    "productCode": "WM011",
+    "description": "Ergonomic wireless speaker",
+    "currencyCode": "USD",
+    "productPrice": 1534.99
+  },
+  {
+    "productId": "P12345678912",
+    "productName": "Wireless Keyboard",
+    "productCode": "MK012",
+    "description": "RGB Wireless keyboard",
+    "currencyCode": "USD",
+    "productPrice": 45.50
+  },
+  {
+    "productId": "P12345678913",
+    "productName": "USB-A Charger",
+    "productCode": "UC013",
+    "description": "Fast charging USB-A adapter",
+    "currencyCode": "USD",
+    "productPrice": 46.99
+  },
+  {
+    "productId": "P12345678914",
+    "productName": "Wired Speaker",
+    "productCode": "BS014",
+    "description": "Portable Wired speaker",
+    "currencyCode": "USD",
+    "productPrice": 30.99
+  },
+  {
+    "productId": "P12345678915",
+    "productName": "Laptop Table",
+    "productCode": "LS015",
+    "description": "Adjustable aluminum laptop table",
+    "currencyCode": "USD",
+    "productPrice": 66.75
+  },
+  {
+    "productId": "P12345678916",
+    "productName": "External Hard Disk",
+    "productCode": "EH016",
+    "description": "1TB portable external hard disk",
+    "currencyCode": "USD",
+    "productPrice": 84.99
+  },
+  {
+    "productId": "P12345678917",
+    "productName": "Gaming Headphone",
+    "productCode": "GH017",
+    "description": "Surround sound gaming headphone",
+    "currencyCode": "USD",
+    "productPrice": 379.95
+  },
+  {
+    "productId": "P12345678918",
+    "productName": "Webcam HD display",
+    "productCode": "WC018",
+    "description": "1080p HD webcam display",
+    "currencyCode": "USD",
+    "productPrice": 490.00
+  },
+  {
+    "productId": "P12345678919",
+    "productName": "Smartphone Table",
+    "productCode": "SS019",
+    "description": "Foldable smartphone table",
+    "currencyCode": "USD",
+    "productPrice": 91.99
+  },
+  {
+    "productId": "P12345678920",
+    "productName": "Wireless Earphone",
+    "productCode": "WE020",
+    "description": "Noise-cancelling wireless earphone",
+    "currencyCode": "USD",
+    "productPrice": 593.99
+  }
+]

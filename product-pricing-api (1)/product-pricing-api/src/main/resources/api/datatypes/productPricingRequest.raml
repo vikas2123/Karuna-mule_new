@@ -1,0 +1,29 @@
+#%RAML 1.0 DataType
+type: array
+items:
+  type: object
+  properties:
+    productId:
+      type: string
+      maxLength: 12
+      required: true
+      example: "P00000000001"
+    productName:
+      type: string
+      required: false
+      example: "Sample Trail Product"
+    productCode:
+      type: string
+      required: true
+      example: "ABC1234"
+    description:
+      type: string
+      required: false
+      example: "Text description of the Product"
+    currencyCode:
+      type: string
+      required: false
+      example: "USD"
+    productPrice:
+      type: number
+      required: true

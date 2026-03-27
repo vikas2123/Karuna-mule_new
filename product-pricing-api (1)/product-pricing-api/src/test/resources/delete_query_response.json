@@ -1,0 +1,20 @@
+[
+  {
+    "productId__c": "P12345678908",
+    "Id": "01tdN000005bIBnQAM",
+    "type": "Product2",
+    "Name": "Wireless Earbuds"
+  },
+  {
+    "productId__c": "P12345678902",
+    "Id": "01tdN000001bIBnQAM",
+    "type": "Product2",
+    "Name": "Wireless Key"
+  },
+  {
+    "productId__c": "P12345678919",
+    "Id": "01tdN000004bIBnQAM",
+    "type": "Product2",
+    "Name": "Wireless Pro"
+  }
+]

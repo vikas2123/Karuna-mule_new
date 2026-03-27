@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd  http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd">
+    <flow name="product-pricing-api-main" doc:id="3594d108-6415-42f5-a1d0-48161066a9f1">
+        <http:listener config-ref="product-pricing-api-httpListenerConfig" path="/api/*">
+            <http:response statusCode="#[vars.httpStatus default 200]">
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:response>
+            <http:error-response statusCode="#[vars.httpStatus default 500]">
+                <http:body>#[payload]</http:body>
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:error-response>
+        </http:listener>
+        <set-variable value="#[correlationId]" doc:name="Set correlationId" doc:id="96a00516-8d49-42c2-9cbf-b212730bd134" variableName="correlationId" />
+        <apikit:router config-ref="product-pricing-api-config" />
+        <error-handler ref="Global_Error_Handler" />
+    </flow>
+    <!-- <flow name="product-pricing-api-console">
+        <http:listener config-ref="product-pricing-api-httpListenerConfig" path="/console/*">
+            <http:response statusCode="#[vars.httpStatus default 200]">
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:response>
+            <http:error-response statusCode="#[vars.httpStatus default 500]">
+                <http:body>#[payload]</http:body>
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:error-response>
+        </http:listener>
+        <apikit:console config-ref="product-pricing-api-config" />
+    </flow> -->
+    <flow name="get:\products:product-pricing-api-config" doc:id="63b4c75d-0353-42d4-8840-cb9a068fd8ab">
+        <logger level="INFO" message="get:\products:product-pricing-api-config" />
+        <flow-ref doc:name="retrieve-products-flow" doc:id="a8005dd0-6bb2-4f03-955b-edd2eb9783e0" name="retrieve-products-flow" />
+    </flow>
+    <flow name="post:\products:application\json:product-pricing-api-config" doc:id="9227b42c-2e60-4670-9408-450eade0a2fb">
+        <logger level="INFO" message="Request received to create product with correlationId :: #[vars.correlationId]" doc:name="Start Log" />
+        <logger level="DEBUG" doc:name="Debug-Payload" doc:id="3b5a2973-ab38-4858-87bf-194b7d776108" message="Request received to create product with correlationId :: #[vars.correlationId] and payload :: #[payload]" />
+        <flow-ref doc:name="create-products-flow" doc:id="a6c29f25-d9ff-4ae4-8539-4d876d75e027" name="create-products-flow" />
+    </flow>
+    <flow name="delete:\products:application\json:product-pricing-api-config" doc:id="0b7fc5b0-92b2-42f4-a1cf-ffa1c4ced4db">
+        <flow-ref doc:name="Flow Reference" doc:id="b9420b9e-3ab0-43d0-9f40-fdab98b745c6" name="delete-products-flow" />
+    </flow>
+    <flow name="patch:\products:application\json:product-pricing-api-config" doc:id="93511fea-76be-4b8d-a6e6-fbe8e16a364f">
+        <logger level="INFO" doc:name="Start Log" doc:id="0f61a71e-7ac9-4473-9cc8-f392bca4fa68" message="Request received to update product with correlationId :: #[vars.correlationId]" />
+        <logger level="DEBUG" doc:name="Debug-Payload" doc:id="72e2a7fb-a74c-4180-b3b1-5356dbbe2277" message="Request received to update product with correlationId :: #[vars.correlationId] and payload :: #[payload]" />
+        <flow-ref doc:name="update-products-flow" doc:id="18697a8d-5fb5-46db-a570-73d99b3c7f11" name="update-products-flow" />
+    </flow>
+</mule>

@@ -1,0 +1,10 @@
+[
+  {
+    "productId": "P12345678901",
+    "productName": "Wireless Mouse",
+    "productCode": "WM001",
+    "description": "Ergonomic wireless mouse",
+    "currencyCode": "USD",
+    "productPrice": 15.99
+  }
+]

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:validation="http://www.mulesoft.org/schema/mule/validation" xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce"
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd
+http://www.mulesoft.org/schema/mule/validation http://www.mulesoft.org/schema/mule/validation/current/mule-validation.xsd">
+	<sub-flow name="product-response-status" doc:id="8bfc158f-7041-4afe-9232-3a7cc9770476" >
+		<ee:transform doc:name="response" doc:id="baa31213-46d6-4db6-b7cb-dce5fe382606" >
+			<ee:message >
+				<ee:set-payload resource="dwl/product_response_status.dwl" />
+			</ee:message>
+		</ee:transform>
+	</sub-flow>
+	
+	<sub-flow name="products-query-check-flow" doc:id="07e96a76-0853-431d-bb6f-e1035471a03e" >
+		
+		<ee:transform doc:name="Transform Message" doc:id="436e489e-0b5e-496c-a314-1febe743ba1c" >
+			<ee:message >
+			</ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="requestQuery" ><![CDATA[%dw 2.0
+output application/java
+var ids = payload.productId map ("'" ++ $ ++ "'")
+---
+"SELECT Id, productId__c FROM Product2 WHERE productId__c IN (" ++ (ids joinBy ",") ++ ")"]]></ee:set-variable>
+			
+</ee:variables>
+		</ee:transform>
+		<salesforce:query doc:name="Query" doc:id="8f4a13ab-bc19-4003-8b0a-37e8212d35d6" config-ref="salesforce-config" target="queryResponse">
+			<salesforce:salesforce-query ><![CDATA[#[vars.requestQuery]]]></salesforce:salesforce-query>
+		</salesforce:query>
+		<choice doc:name="Product exists?">
+            <when expression="#[isEmpty(vars.queryResponse)]">
+                <set-variable value="404" doc:name="Set httpStatus" doc:id="26a25a2c-06af-47b4-a37b-0af992ffb72e" variableName="httpStatus"/>
+				<raise-error type="MATCHING_PRODUCT:NOT_FOUND"
+                    description="#['No Matching Product Available']"/>
+            
+</when>
+			<otherwise>
+				<logger level="DEBUG" doc:name="Query response" doc:id="702a7563-a374-4548-9257-a028980c006b" message="response :: #[vars.queryResponse]" />
+            
+</otherwise>
+        
+</choice>
+		<!-- <salesforce:update doc:name="Update Products" config-ref="salesforce-config" type="Product2" externalIdFieldName="productId__c" records="#[payload]"/> -->
+	</sub-flow>
+</mule>

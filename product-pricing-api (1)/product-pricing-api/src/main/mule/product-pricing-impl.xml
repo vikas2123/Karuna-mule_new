@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:validation="http://www.mulesoft.org/schema/mule/validation" xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce"
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd
+http://www.mulesoft.org/schema/mule/validation http://www.mulesoft.org/schema/mule/validation/current/mule-validation.xsd">
+	<sub-flow name="create-products-flow" doc:id="49ca452f-2279-4d5e-b8a6-3fcc24f7313e" >
+		<ee:transform doc:name="Request to SF" doc:id="62314bb1-9683-4652-b970-a647cca71ff0" >
+			<ee:message >
+				<ee:set-payload resource="dwl/create_products_request.dwl" />
+			</ee:message>
+		</ee:transform>
+		<logger level="INFO" doc:name="logSfRequestPayload" doc:id="47df6922-bb7a-4c27-aac2-3394660ae12b" message="Sending request to Salesforce to create product with correlationId :: #[vars.correlationId]"/>
+		<logger level="DEBUG" doc:name="logSfRequestPayload Debug" doc:id="8a0ddcc7-792e-4b1c-95cd-ae1cfcce95d1" message="SF create product request :: #[payload]"/>
+		<salesforce:create doc:name="Create Products" doc:id="27707cb8-9004-4510-b5ae-174b570bb0d5" type="Product2" config-ref="salesforce-config"/>
+		<logger level="DEBUG" doc:name="logResponsePayload" doc:id="d08dade3-0d1a-469a-95bc-e04ff7c0fa68" message="#[payload]" />
+		<flow-ref doc:name="product-response-status" doc:id="b55219ca-6db5-4185-991b-6ff40d05caef" name="product-response-status"/>
+	</sub-flow>
+	<sub-flow name="retrieve-products-flow" doc:id="18ea937d-57a9-4e01-b9e4-39d9eb7aa996" >
+		<logger level="INFO" doc:name="Currency code" doc:id="bcfe4cb0-1c48-4575-a7aa-5a404880d76e" message="Products requested with currency code as #[attributes.queryParams.currencyCode]" />
+		<ee:transform doc:name="Vars" doc:id="f71ed4e9-c8f6-4b51-8bbf-58084cc3977c">
+			<ee:message>
+			</ee:message>
+			<ee:variables>
+				<ee:set-variable variableName="currencyCode"><![CDATA[%dw 2.0
+output application/java
+---
+upper(attributes.queryParams.currencyCode)]]></ee:set-variable>
+				<ee:set-variable variableName="offset"><![CDATA[%dw 2.0
+output application/java
+---
+attributes.queryParams.offset default 0]]></ee:set-variable>
+				<ee:set-variable variableName="limit"><![CDATA[%dw 2.0
+output application/java
+---
+attributes.queryParams.limit default 200]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<validation:is-true doc:name="Is currency valid ?" doc:id="d650db53-5139-46d6-96f6-7553be66c7aa" expression="#[p('currency.codes') contains vars.currencyCode]" message="Invalid Currency Code for Conversion."/>
+		<salesforce:query doc:name="Get Products" doc:id="8a023869-392f-49a0-b904-15adf7d05a4e" config-ref="salesforce-config">
+			<salesforce:salesforce-query><![CDATA[SELECT productId__c, ProductCode, Name, Description, ProductPrice__c, CurrencyCode__c 
+FROM Product2 LIMIT :limit OFFSET :offset]]></salesforce:salesforce-query>
+			<salesforce:parameters><![CDATA[#[output application/java
+---
+{
+	"offset" : vars.offset,
+	"limit" : vars.limit
+}]]]></salesforce:parameters>
+		</salesforce:query>
+		<choice doc:name="Choice" doc:id="c475e207-fa4c-4819-b897-58759c9af7c4" >
+			<when expression="#[sizeOf(payload) &gt; 0]" >
+				<flow-ref doc:name="currency-conversion-flow" doc:id="198437c5-eb94-4b49-8f45-a7600316c5d7" name="currency-conversion-flow" />
+				<ee:transform doc:name="Get Products Response" doc:id="dd134c82-ad93-4491-a6bc-eca26f70f4fb" >
+					<ee:message >
+						<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload map (item, index)-> {
+	productId: item.productId__c,
+	productCode: item.ProductCode,
+	productName: item.Name,
+	description: item.Description,
+	productPrice: if (!isBlank(vars.currencyCode) and vars.currencyCode != "USD")
+(item.ProductPrice__c * vars.conversionRate.rates[vars.currencyCode]) as String {format: "0.00"}
+else item.ProductPrice__c,
+	currencyCode: if (!isBlank(vars.currencyCode) and vars.currencyCode != "USD") vars.currencyCode  
+	else item.CurrencyCode__c
+}]]></ee:set-payload>
+					</ee:message>
+				</ee:transform>
+			</when>
+			<otherwise >
+				<ee:transform doc:name="Not Found" doc:id="6bb2bbca-b883-4cc5-9459-0d260fd67157" >
+					<ee:message >
+						<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+"No Products Found"]]></ee:set-payload>
+					</ee:message>
+					<ee:variables >
+						<ee:set-variable variableName="httpStatus" ><![CDATA[404]]></ee:set-variable>
+					</ee:variables>
+				</ee:transform>
+			</otherwise>
+		</choice>
+		<logger level="INFO" doc:name="Response" doc:id="67652a80-9b80-4db3-b62d-9dce4ee645c7" message="#[payload]" />
+	</sub-flow>
+	<sub-flow name="update-products-flow" doc:id="7b79e0b0-aee0-47a7-ac06-43896d0f2537" ><flow-ref doc:name="products-query-check-flow" doc:id="a6db08ce-0400-4d0b-a21e-e1dba49f203c" name="products-query-check-flow"/>
+		<ee:transform doc:name="Update Request" doc:id="df80c9e2-add8-432f-bc2b-56b78843978b">
+			<ee:message>
+				<ee:set-payload resource="dwl/update_products_request.dwl" />
+			
+</ee:message>
+		</ee:transform>
+		<salesforce:update doc:name="Update" doc:id="4be285ce-6b1b-4fb3-873c-58a74cea68d4" type="Product2" config-ref="salesforce-config"/>
+		<!-- <salesforce:update doc:name="Update Products" config-ref="salesforce-config" type="Product2" externalIdFieldName="productId__c" records="#[payload]"/> -->
+		<flow-ref doc:name="product-response-status" doc:id="78d7543a-73d6-425a-97ce-f10ed8b886bb" name="product-response-status"/>
+	</sub-flow>
+<sub-flow name="delete-products-flow" doc:id="47043d14-b0ae-4a7e-9e44-f748b62c29ec" >
+		<!-- <salesforce:update doc:name="Update Products" config-ref="salesforce-config" type="Product2" externalIdFieldName="productId__c" records="#[payload]"/> -->
+		<flow-ref doc:name="products-query-check-flow" doc:id="74c2b719-3e91-43fb-b2a2-fb4b99501334" name="products-query-check-flow"/>
+		<ee:transform doc:name="Delete Request" doc:id="142163f3-0502-4918-9a69-4fcb217d7db3" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/java
+---
+vars.queryResponse map {
+	Id: $.Id
+}]]></ee:set-payload>
+			</ee:message>
+			<ee:variables >
+			</ee:variables>
+		</ee:transform>
+		<salesforce:delete doc:name="Delete" doc:id="6318f9f1-d3bb-4057-89c5-a97ed30d0d6f" config-ref="salesforce-config">
+			<salesforce:ids ><![CDATA[#[payload.Id]]]></salesforce:ids>
+		</salesforce:delete>
+		<flow-ref doc:name="product-response-status" doc:id="e30de311-9f43-448b-a8c0-181e16dba678" name="product-response-status"/>
+	</sub-flow>
+</mule>

@@ -1,0 +1,87 @@
+#%RAML 1.0
+title: product-pricing-api
+description: Product Pricing API - Salesforce CRM
+mediaType: application/json
+
+traits:
+  client-id-required:
+    headers:
+      client_id:
+        type: string
+      client_secret:
+        type: string
+    responses:
+      401:
+        description: Unauthorized or invalid client application credentials
+      500:
+        description: Bad response from authorization server
+
+types:
+  productPricingRequest: !include datatypes/productPricingRequest.raml
+  productPricingResponse: !include datatypes/productPricingResponse.raml
+  productPricingDeleteRequest: !include datatypes/productPricingDeleteRequest.raml
+  errorResponse: !include datatypes/errorResponse.raml
+
+/products:
+  is: [client-id-required]
+  description: To create Products in Salesforce
+  post:
+    body:
+      application/json:
+        type: productPricingRequest
+    responses:
+      200:
+        body:
+          application/json:
+            type: productPricingResponse
+      400:
+        body:
+          application/json:
+            type: errorResponse
+  get:
+    description: Get all products - pagination
+    queryParameters:
+      currencyCode:
+        type: string
+        required: false
+      limit:
+        type: number
+        required: false
+      offset:
+        type: number
+        required: false
+    responses:
+      200:
+        body:
+          application/json:
+            type: productPricingRequest
+      400:
+        body:
+          application/json:
+            type: errorResponse
+  patch:
+    body:
+      application/json:
+        type: productPricingRequest
+    responses:
+      200:
+        body:
+          application/json:
+            type: productPricingResponse
+      400:
+        body:
+          application/json:
+            type: errorResponse   
+  delete:
+    description: To Delete Product
+    body:
+      application/json:
+        type: productPricingDeleteRequest
+    responses:
+      200:
+        description: Product successfully deleted (No Content)
+        body:
+          application/json:
+            type: productPricingResponse
+      404:
+        description: Product not found     

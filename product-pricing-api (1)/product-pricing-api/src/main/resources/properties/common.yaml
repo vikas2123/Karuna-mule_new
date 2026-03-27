@@ -1,0 +1,14 @@
+http:
+  host: "0.0.0.0"
+  port: "8081"
+
+salesforce:
+  username: "karunasagarsree-qbae@force.com"
+  password: "Karunasree@1"
+  securityToken: "2svVTIoay8vT1DtQSghkCU55"
+  
+currency:
+  codes: ["INR","AUD","EUR","CAD","GBP","JPY", "CNY","RUB","USD"]
+  
+api:
+  id: "20816404"

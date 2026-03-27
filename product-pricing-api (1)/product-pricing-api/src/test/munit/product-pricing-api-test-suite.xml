@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:munit="http://www.mulesoft.org/schema/mule/munit" xmlns:munit-tools="http://www.mulesoft.org/schema/mule/munit-tools"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xsi:schemaLocation="
+		http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+		http://www.mulesoft.org/schema/mule/munit http://www.mulesoft.org/schema/mule/munit/current/mule-munit.xsd
+		http://www.mulesoft.org/schema/mule/munit-tools  http://www.mulesoft.org/schema/mule/munit-tools/current/mule-munit-tools.xsd">
+	<munit:config name="product-pricing-api-test-suite.xml" />
+	<munit:test name="create-products-test-suite" doc:id="d2b742ba-5ed5-4dba-aa83-ad9bc445ee3d" description="Test">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock SF create" doc:id="423df29c-ed83-4d31-9bd9-851962a7faa3" processor="salesforce:create">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="27707cb8-9004-4510-b5ae-174b570bb0d5" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+			</munit-tools:mock-when>
+			<munit-tools:spy doc:name="Spy Request to SF" doc:id="545857db-971b-41e8-83a6-a48067176084" processor="ee:transform">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="62314bb1-9683-4652-b970-a647cca71ff0" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:after-call >
+					<munit-tools:assert doc:name="Assert expression" doc:id="1c6b782f-63a3-4694-a738-87240c074b36" />
+				</munit-tools:after-call>
+			</munit-tools:spy>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Create Request" doc:id="0188f43a-e87b-4de1-9462-3e6a2216fe03" >
+				<munit:payload value='#[readUrl("classpath://create_product_request.json", "application/json")]' />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to post:\products:application\json:product-pricing-api-config" doc:id="e6bb118a-fd32-47c1-bffd-aa6de87eddda" name="post:\products:application\json:product-pricing-api-config"/>
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:verify-call doc:name="Verify call to salesforce" doc:id="a2cca9f3-7ea4-45e5-a0a1-a12f2299b3d7" processor="salesforce:create">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="27707cb8-9004-4510-b5ae-174b570bb0d5" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+			</munit-tools:verify-call>
+		</munit:validation>
+	</munit:test>
+	<munit:test name="update-products-test-suite" doc:id="f5dc139a-b1b3-4abf-86b0-11b4551fe7d4" description="Test" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock get query" doc:id="61e63a84-2b8f-42d5-b0d5-662060f68f1b" processor="salesforce:query">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="8f4a13ab-bc19-4003-8b0a-37e8212d35d6" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:variables >
+						<munit-tools:variable key="queryResponse" value="#[MunitTools::getResourceAsString('update_query_response.json')]" mediaType="application/json" />
+					</munit-tools:variables>
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+			<munit-tools:spy doc:name="Spy Request to SF" doc:id="dbcade06-e14d-46bd-9bd6-fabcbf00ff2b" processor="ee:transform" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="df80c9e2-add8-432f-bc2b-56b78843978b" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:after-call >
+					<munit-tools:assert doc:name="Assert expression" doc:id="f67ec26f-3258-4750-b775-054321be4ccb" >
+						<munit-tools:that ><![CDATA[#[import * from dw::test::Asserts
+---
+payload must [beArray(), $.Id[0] must equalTo("01tdN000007bIBnQAM")]]]]></munit-tools:that>
+					</munit-tools:assert>
+				</munit-tools:after-call>
+			</munit-tools:spy>
+			<munit-tools:mock-when doc:name="Mock SF update" doc:id="21a3dce4-42e7-4cc4-ab02-cc1509dbf9e8" processor="salesforce:update">
+				<munit-tools:with-attributes>
+					<munit-tools:with-attribute whereValue="4be285ce-6b1b-4fb3-873c-58a74cea68d4" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Create Request" doc:id="82419fc6-bda5-43d6-bf38-f13668240fdf" >
+				<munit:payload value='#[readUrl("classpath://update_product_request.json", "application/json")]' />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to patch:\products:application\json:product-pricing-api-config" doc:id="b0d4fdfd-7575-4e44-8dcb-d69ce8c05167" name="patch:\products:application\json:product-pricing-api-config" />
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:verify-call doc:name="Verify call to salesforce" doc:id="6e18ba13-34ed-4691-a7b3-a334777bfe75" processor="salesforce:update" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="4be285ce-6b1b-4fb3-873c-58a74cea68d4" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+			</munit-tools:verify-call>
+		</munit:validation>
+	</munit:test>
+	
+	<munit:test name="delete-products-test-suite" doc:id="fe0e495a-1d11-4134-b7d2-6955a32d63cc" description="Test" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock query" doc:id="0f23f47d-65b3-40ac-bb85-70f035cb5a1e" processor="salesforce:query">
+				<munit-tools:with-attributes>
+					<munit-tools:with-attribute whereValue="8f4a13ab-bc19-4003-8b0a-37e8212d35d6" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:variables >
+						<munit-tools:variable key="queryResponse" value="#[MunitTools::getResourceAsString('delete_query_response.json')]" mediaType="application/json" />
+					</munit-tools:variables>
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+			<munit-tools:spy doc:name="Spy Request to SF" doc:id="1c5b2abe-22cd-4aae-b1d8-4ea23e4b1ab3" processor="ee:transform" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="df80c9e2-add8-432f-bc2b-56b78843978b" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:after-call >
+					<munit-tools:assert doc:name="Assert expression" doc:id="94ebc0ae-bc73-495c-a56e-77140212a4a2" >
+						<munit-tools:that ><![CDATA[#[import * from dw::test::Asserts
+---
+payload must [beArray(), $.Id[0] must equalTo("01tdN000005bIBnQAM")]]]]></munit-tools:that>
+					</munit-tools:assert>
+				</munit-tools:after-call>
+			</munit-tools:spy>
+			<munit-tools:mock-when doc:name="Mock SF update" doc:id="2505dca2-d0f7-4200-a8f4-2d194955096a" processor="salesforce:delete">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="6318f9f1-d3bb-4057-89c5-a97ed30d0d6f" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Delete Request" doc:id="5a5cd7b9-aa84-4cab-8c93-cbdd1f799000" >
+				<munit:payload value='#[readUrl("classpath://delete_product_request.json", "application/json")]' />
+			</munit:set-event>
+			<flow-ref doc:name="delete:\products:product-pricing-api-config" doc:id="8a664075-ba03-4105-b34a-67718124d73b" name="delete:\products:application\json:product-pricing-api-config" />
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:verify-call doc:name="Verify call to salesforce" doc:id="fc95b503-0a24-4754-9ff7-4fc06b6efcfa" processor="salesforce:delete" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="6318f9f1-d3bb-4057-89c5-a97ed30d0d6f" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+
+			</munit-tools:verify-call>
+		</munit:validation>
+	</munit:test>
+
+<munit:test name="no-products-test-suite" doc:id="9f983d6c-b83c-4443-8020-0d837c4c660e" description="Test" expectedErrorType="MATCHING_PRODUCT:NOT_FOUND">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock query" doc:id="a062d577-c8fe-435a-8887-4a25082cd3b6" processor="salesforce:query">
+				<munit-tools:with-attributes>
+					<munit-tools:with-attribute whereValue="8f4a13ab-bc19-4003-8b0a-37e8212d35d6" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:variables >
+						<munit-tools:variable key="queryResponse" value="#[MunitTools::getResourceAsString('query_empty_response.json')]" mediaType="application/json" />
+					</munit-tools:variables>
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+			<munit-tools:spy doc:name="Spy Request to SF" doc:id="5b203783-f837-4427-9cc1-e384aaace1c5" processor="ee:transform" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="df80c9e2-add8-432f-bc2b-56b78843978b" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:after-call >
+					<munit-tools:assert doc:name="Assert expression" doc:id="72f6584e-7f7f-4d5a-845d-eb5ff536da4f" >
+						<munit-tools:that ><![CDATA[#[import * from dw::test::Asserts
+---
+payload must beEmpty()]]]></munit-tools:that>
+					</munit-tools:assert>
+				</munit-tools:after-call>
+			</munit-tools:spy>
+			<munit-tools:mock-when doc:name="Mock SF update" doc:id="249c47aa-cd19-4cdf-a0a7-1952c9064049" processor="salesforce:delete">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="6318f9f1-d3bb-4057-89c5-a97ed30d0d6f" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+
+			</munit-tools:mock-when>
+		
+</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Delete Request" doc:id="86e3666a-d70c-434f-9dea-051615408479" >
+				<munit:payload value='#[readUrl("classpath://delete_product_request.json", "application/json")]' />
+			</munit:set-event>
+			<flow-ref doc:name="delete:\products:product-pricing-api-config" doc:id="93b55a06-7ecc-42db-974f-64e742f961e6" name="patch:\products:application\json:product-pricing-api-config" />
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:verify-call doc:name="Verify call to salesforce" doc:id="cdd033bc-92b1-4696-b1bc-5c49dd5cb8c9" processor="salesforce:delete" times="#[0]">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="6318f9f1-d3bb-4057-89c5-a97ed30d0d6f" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+
+			</munit-tools:verify-call>
+		</munit:validation>
+	</munit:test>
+<munit:test name="retrieve-products-test-suite" doc:id="6bd664e4-8e75-4bd6-9e9f-054354b0d542" description="Test" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock get query" doc:id="c37ff991-9318-44ae-802e-65e4ac08edf0" processor="salesforce:query">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="8a023869-392f-49a0-b904-15adf7d05a4e" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value='#[readUrl("classpath://query_empty_response.json", "application/json")]' />
+				</munit-tools:then-return>
+			
+</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Request" doc:id="feac908e-3992-4237-8e70-e5bc39fe0bae" >
+				<munit:attributes value='#[{&#10;"queryParams":{&#10;"limit" : "5",&#10;"offset" : "0",&#10;"currencyCode" : "AUD"&#10;}}]' />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to get:\products:product-pricing-api-config" doc:id="a3c16fa6-7a20-41a7-ac74-0b4e2d39503d" name="get:\products:product-pricing-api-config" />
+		</munit:execution>
+		<munit:validation>
+			<munit-tools:assert-equals doc:name="Assert equals" doc:id="cbc3d945-3d0c-4a22-b8de-0c6cf2952c0d" actual="#[payload]" expected='#["No Products Found"]'/>
+
+		</munit:validation>
+	
+</munit:test>
+
+<munit:test name="retrieve-products-with-currency-conversion-test-suite" doc:id="8842c7d3-dd4b-4cbf-b13e-2c33bee32d81" description="Test" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock get query" doc:id="6dea5cdc-6fdd-4cd3-9bb7-0ded54b0f4b6" processor="salesforce:query">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="8a023869-392f-49a0-b904-15adf7d05a4e" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value='#[readUrl("classpath://products_retrieved.json", "application/json")]' />
+				</munit-tools:then-return>
+			
+
+</munit-tools:mock-when>
+			<munit-tools:mock-when doc:name="Mock currency conversion response" doc:id="b5f718a8-ac01-4a8d-927a-9ef0fff30a29" processor="http:request" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="e45952f4-cd2b-4c22-a547-9df0ade32ff8" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:variables >
+						<munit-tools:variable key="conversionRate" value="#[MunitTools::getResourceAsString('currency_conversion.json')]" mediaType="application/json" />
+					</munit-tools:variables>
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		
+</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Request" doc:id="589643cb-88bd-402b-928b-693e09bea635" >
+				<munit:attributes value='#[{&#10;"queryParams":{&#10;"limit" : "5",&#10;"offset" : "0",&#10;"currencyCode" : "AUD"&#10;}}]' />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to get:\products:product-pricing-api-config" doc:id="2e185175-ebea-4b79-bd12-bb5cd90436ce" name="get:\products:product-pricing-api-config" />
+		</munit:execution>
+		<munit:validation>
+			<munit-tools:assert-equals doc:name="Assert equals" doc:id="f4528ac4-b623-4e68-a39d-b08e106e91b1" actual="#[payload.currencyCode[0]]" expected='#["AUD"]'/>
+
+		</munit:validation>
+	
+</munit:test>
+	<munit:test name="api-main-test-suite" doc:id="76f54c3c-cd0a-4188-a7b9-0186218e864e" description="Test">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock api kit" doc:id="fc3d24f7-b532-4a44-9f4f-11728b991bbc" processor="apikit:router">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="product-pricing-api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to product-pricing-api-main" doc:id="35a85857-ddd8-4e05-80bb-5308a0c8ec1a" name="product-pricing-api-main"/>
+		</munit:execution>
+	</munit:test>
+	<munit:test name="api-kit-bad-request-test-suite" doc:id="0c6e9eb6-987c-4ba4-a760-cb76f644d2ed" description="Test" expectedErrorType="APIKIT:BAD_REQUEST">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock api kit" doc:id="802f0f8b-c867-46e5-ae31-a635eafa7bc0" processor="apikit:router" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="product-pricing-api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:BAD_REQUEST" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to product-pricing-api-main" doc:id="f8771d43-c5d9-48ac-90b5-34f37e639b35" name="product-pricing-api-main" />
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-equals doc:name="Assert equals" doc:id="8e946d67-5248-43a5-9461-c33df04f2eb9" actual="#[vars.httpStatus]" expected="#[400]"/>
+		</munit:validation>
+	</munit:test>
+</mule>
